@@ -4,12 +4,15 @@
 <script type="importmap">{"imports":{"three":"../slot08-ignition/vendor/three.module.js","three/addons/":"../slot08-ignition/vendor/addons/"}}</script>
 <link rel="stylesheet" href="src/stile.css"></head>
 <body><canvas id="scena"></canvas>
-<div id="alto"><b id="posto">6°</b><div id="via"><i id="onda"></i><i id="io"></i></div><b id="tempo">0,0</b><button id="ferma" aria-label="Pausa"><svg viewBox="0 0 20 20"><path d="M6 4v12M14 4v12"/></svg></button></div>
+<div id="alto"><b id="posto">10°</b><div id="via"><i id="onda"></i><i id="io"></i></div><b id="tempo">0,0</b><button id="ferma" aria-label="Pausa"><svg viewBox="0 0 20 20"><path d="M6 4v12M14 4v12"/></svg></button></div>
 <div id="dice" aria-live="polite"></div>
+<div id="deriva"><b id="gradi">0°</b><span id="punti">0</span></div>
 <div id="pollice"><svg viewBox="-60 -60 120 120"><circle r="46" class="fondo"/><circle r="46" class="carica" id="c1" pathLength="100"/><circle r="38" class="carica due" id="c2" pathLength="100"/><path d="M-9 -20 L0 -30 L9 -20 M-22 -8 L-31 0 L-22 8 M22 -8 L31 0 L22 8" class="frecce"/></svg><span id="turbo-si">su: turbo</span></div>
 <div id="velo"></div>
-<section id="porta"><h1>Fuga</h1><p>La pista crolla dietro di te. Tieni il pollice a destra.</p>
-<ul><li><b>Tieni premuto</b> per il gas</li><li><b>Scorri di lato</b> per cambiare binario</li><li><b>Scorri in su</b> per il turbo</li><li><b>Molla in curva</b> per andare di traverso e caricarlo</li></ul>
-<button id="via-ora" disabled>Preparo la pista</button></section>
+<section id="porta"><div id="testo"><h1>Fuga</h1><p>La pista crolla dietro di te. Tieni il pollice a destra.</p>
+<ul><li><b>Tieni premuto</b> per il gas</li><li><b>Scorri di lato</b> per cambiare binario</li><li><b>Scorri in su</b> per il turbo</li><li><b>Molla e ridai gas in curva</b> per la derapata, che carica il turbo</li></ul><ol id="classifica" hidden></ol></div>
+<div id="scelta"><div id="scheda"><button id="prima" aria-label="Auto precedente"><svg viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6"/></svg></button><div><h2 id="auto-nome"></h2><p id="auto-tipo"></p></div><button id="dopo" aria-label="Auto successiva"><svg viewBox="0 0 20 20"><path d="m7.500 4 6 6-6 6"/></svg></button></div>
+<dl id="barre"><dt>Spinta</dt><dd><i id="b-spinta"></i></dd><dt>Tenuta</dt><dd><i id="b-tenuta"></i></dd><dt>Peso</dt><dd><i id="b-peso"></i></dd></dl><p id="auto-casa"></p>
+<button id="via-ora" disabled>Preparo la pista</button></div></section>
 <div id="gira"><p>Gira il telefono in orizzontale</p></div>
 <script type="module" src="src/main.js"></script></body></html>

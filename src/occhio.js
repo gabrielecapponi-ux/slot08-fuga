@@ -15,7 +15,7 @@ export function sguardi(road,mood,STEP=.5){
  const n=Math.ceil(road.length/STEP)+1,raw=new Float32Array(n);
  for(let k=0;k<n;k++){
   const s=Math.min(k*STEP,road.length-1),m=mood(s);let best=LONTANO(1);
-  for(const side of [-.62,0,.62])for(const fast of [0,1]){
+  for(const side of [-1.24,0,1.24])for(const fast of [0,1]){
    const fov=m.fov+fast*9,c=inquadra(road,s,side,{fast,high:m.high}),low=d=>vetro(c.eye,road.frame(Math.min(road.length-1,s+d),side*.5,.26,{}).p,c.up,c.car,fov).y;
    // The nearest distance at which the car would slip down is the limit, whatever happens beyond it.
    let d=.2;while(d<best&&low(d)>=BASSO)d+=.15;best=Math.min(best,Math.max(.2,d-.15));

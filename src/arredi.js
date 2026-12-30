@@ -7,7 +7,7 @@ export const VESTE={solid:{cameretta:'cono',davanzale:'vaso',grondaia:'comignolo
 const paint=(g,hex)=>{const c=new THREE.Color(hex),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g;};
 const join=list=>{const o=new THREE.BufferGeometry(),q=list.map(g=>g.index?g.toNonIndexed():g);for(const [k,n] of [['position',3],['normal',3],['uv',2],['color',3]]){const a=new Float32Array(q.reduce((s,g)=>s+g.attributes[k].array.length,0));let at=0;for(const g of q){a.set(g.attributes[k].array,at);at+=g.attributes[k].array.length;}o.setAttribute(k,new THREE.BufferAttribute(a,n));}return o;};
 /** Turned pieces: each stretch of the profile has its own colour and its own clean edge. */
-const turned=(parts,seg=26)=>join(parts.map(([hex,...p])=>paint(new THREE.LatheGeometry(p.map(([r,y])=>new THREE.Vector2(r,y)),seg),hex)));
+const turned=(parts,seg=56)=>join(parts.map(([hex,...p])=>paint(new THREE.LatheGeometry(p.map(([r,y])=>new THREE.Vector2(r,y)),seg),hex)));
 const box=(w,h,d,x,y,z,hex)=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(x,y,z);return paint(g,hex);};
 export const FORME={
  cono:()=>({geo:turned([['#d8342a',[.30,0],[.30,.035]],['#d8342a',[.30,.035],[.25,.04]],['#d8342a',[.25,.04],[.17,.60]],['#a82018',[.17,.60],[.15,.62],[0,.62]]]),band:[.198,.214,.12,.37]}),
@@ -17,7 +17,7 @@ export const FORME={
  cartone:()=>({geo:paint(new THREE.BoxGeometry(.44,.46,.5).translate(0,.23,0),'#ffffff'),card:true}),
  cassetta:()=>{const l=[box(.44,.02,.50,0,.02,0,'#c99b62')];for(const x of [-.21,.21])for(const z of [-.24,.24])l.push(box(.045,.36,.045,x,.18,z,'#b07f48'));
   for(const [k,y] of [.07,.18,.29].entries()){const c=['#e0b478','#d3a466','#dcae70'][k];for(const z of [-.255,.255])l.push(box(.47,.085,.016,0,y,z,c));for(const x of [-.225,.225])l.push(box(.016,.085,.50,x,y,0,c));}
-  for(const [x,z,y] of [[-.11,-.14,.31],[.11,-.13,.32],[0,0,.36],[-.12,.13,.32],[.11,.14,.31]]){const g=new THREE.SphereGeometry(.105,12,9);g.translate(x,y,z);g.attributes.uv.array.fill(.5);l.push(paint(g,'#ff8a14'));}
+  for(const [x,z,y] of [[-.11,-.14,.31],[.11,-.13,.32],[0,0,.36],[-.12,.13,.32],[.11,.14,.31]]){const g=new THREE.SphereGeometry(.105,26,18);g.translate(x,y,z);g.attributes.uv.array.fill(.5);l.push(paint(g,'#ff8a14'));}
   return{geo:join(l),wood:true};}
 };
 /** A ball with a pale band: seen spinning, it tells which way it goes. */
@@ -33,7 +33,7 @@ const foglio=(punti,spesso,piega)=>{const q=new THREE.Shape(punti.map(([x,y])=>n
 export const SCHEGGE={
  lembo:()=>paint(foglio(strappo,.045,.42),'#ffffff'),
  assicella:()=>paint(foglio([[-.5,-.09],[.31,-.10],[.5,-.03],[.36,.02],[.47,.09],[-.38,.10],[-.52,.04],[-.43,-.02]],.05,0),'#e0b478'),
- arancia:()=>{const g=new THREE.SphereGeometry(.5,14,10);g.attributes.uv.array.fill(.5);return paint(g,'#ff8a14');}
+ arancia:()=>{const g=new THREE.SphereGeometry(.5,24,16);g.attributes.uv.array.fill(.5);return paint(g,'#ff8a14');}
 };
 /** Which pieces, and how many out of ten. */
 export const ROTTURA={cartone:[['lembo',10]],cassetta:[['assicella',7],['arancia',3]]};

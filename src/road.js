@@ -1,6 +1,6 @@
 /** One road from A to B. Heading, pitch and bank are absolute angles, so loops
  * and corkscrews close exactly and the camera never inherits a crooked frame. */
-export const STEP=.25,LANES=3,GAP=.62;
+export const STEP=.25,LANES=5,GAP=.62;
 const D=Math.PI/180,smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 /** Eased plateau: enters and leaves a bend over a fifth of its length. Area .8. */
 export const plateau=u=>Math.min(1,smooth(u/.4),smooth((1-u)/.4));
@@ -16,17 +16,24 @@ export function buildRoad(parts){
  for(let i=0;i<n;i++){
   const s=i*STEP;while(k<parts.length-1&&s>=starts[k]+parts[k].len-1e-9)k++;
   const p=parts[k],u=Math.min(1,(s-starts[k])/p.len),e=plateau(u),bend=(p.turn??0)*D*e/(p.len*AREA);
-  const pitch=p.loop?2*Math.PI*u:climb[k]*e,bank=p.roll?2*Math.PI*smooth(u)*Math.sign(p.roll):-(p.bank??0)*D*e*Math.sign(p.turn||1);
+  const pitch=p.loop?2*Math.PI*u:climb[k]*e,bank=p.roll?2*Math.PI*smooth(u)*Math.sign(p.roll):(p.bank??0)*D*e*Math.sign(p.turn||1);
   a.x[i]=x;a.y[i]=y;a.z[i]=z;a.head[i]=head;a.pitch[i]=pitch;a.bank[i]=bank;a.bend[i]=bend;a.grip[i]=p.grip??1;a.part[i]=k;
   // A loop leaves beside where it came in: it drifts sideways while it climbs.
   const drift=(p.shift??0)*6*u*(1-u)/p.len*STEP;
   x+=Math.cos(pitch)*Math.cos(head)*STEP-Math.sin(head)*drift;y+=Math.sin(pitch)*STEP;z+=Math.cos(pitch)*Math.sin(head)*STEP+Math.cos(head)*drift;head+=bend*STEP;
  }
- return new Road(parts,starts,total,a,n);
+ const r=new Road(parts,starts,total,a,n);r.feel();return r;
 }
 export class Road{
  constructor(parts,starts,length,data,n){Object.assign(this,{parts,starts,length,data,n});
   this.places=[];parts.forEach((p,i)=>{const l=this.places.at(-1);if(!l||l.id!==p.place)this.places.push({id:p.place,from:starts[i],to:starts[i]+p.len});else l.to=starts[i]+p.len;});}
+ /** What a body on the road feels: how it bends sideways and upwards, and where down is. */
+ feel(){
+  const n=this.n,d=this.data,raw={kr:new Float64Array(n),ku:new Float64Array(n),ty:new Float64Array(n),ry:new Float64Array(n),uy:new Float64Array(n),mag:new Float64Array(n)},A={},B={},C={};
+  for(let i=0;i<n;i++){const s=i*STEP;this.frame(s,0,0,C);this.frame(Math.max(0,s-STEP),0,0,A);this.frame(Math.min(this.length,s+STEP),0,0,B);const w=Math.min(this.length,s+STEP)-Math.max(0,s-STEP)||STEP,k=[0,1,2].map(j=>(B.t[j]-A.t[j])/w);raw.kr[i]=k[0]*C.r[0]+k[1]*C.r[1]+k[2]*C.r[2];raw.ku[i]=k[0]*C.u[0]+k[1]*C.u[1]+k[2]*C.u[2];raw.ty[i]=C.t[1];raw.ry[i]=C.r[1];raw.uy[i]=C.u[1];const p=this.part(s);raw.mag[i]=p.mag??(p.loop?.8:p.roll?1.3:.14);}
+  // A car is as long as it is: it never feels an edge all at once.
+  for(const k in raw){const v=raw[k],o=d[k]=new Float64Array(n);for(let i=0;i<n;i++){let a=0,c=0;for(let j=-3;j<=3;j++){const w=4-Math.abs(j);a+=v[Math.max(0,Math.min(n-1,i+j))]*w;c+=w;}o[i]=a/c;}}
+ }
  at(s){const f=Math.max(0,Math.min(this.n-1.001,s/STEP)),i=Math.floor(f);return[i,f-i];}
  value(name,s){const[i,t]=this.at(s),v=this.data[name];return v[i]+(v[i+1]-v[i])*t;}
  grip(s){return this.data.grip[this.at(s)[0]];}
